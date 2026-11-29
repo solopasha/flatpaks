@@ -61,7 +61,7 @@ modules:
         mirror-urls:
           - https://luajit.org/git/luajit.git
         disable-shallow-clone: true
-        commit: 3bfb8fa4ab970b36d42d108ead04e92341c49998
+        commit: b82d612fe6d4d9901e63cb9fb9d7ddd201b03180
         x-checker-data:
           type: json
           url: https://api.github.com/repos/LuaJIT/LuaJIT/branches/v2.1
