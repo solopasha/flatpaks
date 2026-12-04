@@ -476,7 +476,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/mpv-player/mpv.git
-        commit: 6a981983120a7008d206bfd754837749ab8ea128
+        commit: 97f1d50712d2f1256a6a99a5031a91ba9804e65b
         x-checker-data:
           type: json
           url: https://api.github.com/repos/mpv-player/mpv/branches/master
