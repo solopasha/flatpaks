@@ -153,7 +153,7 @@
                 {
                     "type": "git",
                     "url": "https://invent.kde.org/graphics/gwenview.git",
-                    "commit": "8aba17e2140903391620372c982ab38f6e432a9b",
+                    "commit": "dd9bd3ef6b5612ef759f3fb1a20feef6ecab4e1a",
                     "x-checker-data": {
                         "type": "json",
                         "url": "https://invent.kde.org/api/v4/projects/graphics%2Fgwenview/repository/commits?ref_name=master&per_page=1",
