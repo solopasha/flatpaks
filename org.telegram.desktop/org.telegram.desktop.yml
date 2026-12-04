@@ -11,6 +11,7 @@ finish-args:
   - --socket=pulseaudio
   - --device=all
   - --system-talk-name=org.bluez
+  - --system-talk-name=org.freedesktop.login1
   - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.gnome.Mutter.IdleMonitor
   - --talk-name=org.kde.StatusNotifierWatcher
@@ -31,8 +32,8 @@ build-options:
     CCACHE_COMPILERCHECK: '%compiler% -v'
     CMAKE_BUILD_TYPE: None
     CMAKE_PREFIX_PATH: /app
-    CARGO_NET_OFFLINE: true
-    CARGO_PROFILE_RELEASE_OPT_LEVEL: 3
+    CARGO_NET_OFFLINE: 'true'
+    CARGO_PROFILE_RELEASE_OPT_LEVEL: '3'
     CARGO_PROFILE_RELEASE_LTO: off
     CARGO_PROFILE_RELEASE_PANIC: unwind
 modules:
@@ -195,12 +196,13 @@ modules:
       - type: git
         url: https://github.com/madler/zlib.git
         commit: 99623ef7097352da7993ba614161fd6a311e046e
-        x-checker-data:
-          type: git
-          tag-pattern: ^v([\d.]+)$
-          versions:
-            '>': 1.3.2
         tag: v1.4
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/madler/zlib/releases/latest
+          tag-query: .tag_name
+          timestamp-query: .published_at
+          version-query: $tag | sub("^[vV]"; "")
       - type: shell
         commands:
           - cd contrib/minizip && autoreconf -fi
@@ -263,7 +265,7 @@ modules:
             "https://download.qt.io/archive/qt/\($v[0]).\($v[1])/\($version)/single/qt-everywhere-src-\($version).tar.xz"
       - type: git
         url: https://github.com/desktop-app/patches.git
-        commit: b6ab1d68dcb0ddff1f03628c110efc24db123c87
+        commit: cb0462cbe5e54f7db94d91a5986ecd32ce65943b
         dest: patches
         x-checker-data:
           type: json
@@ -296,7 +298,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/desktop-app/tg_owt.git
-        commit: a9d098a8f126dff818889d56f4241d7d2aaac9c1
+        commit: a9aea5d1b0bb02a9646941906d671186e9b8bace
         x-checker-data:
           type: json
           parent-id: tdesktop-git-0
@@ -352,15 +354,19 @@ modules:
         set -euo pipefail
         cargo new --lib --vcs none tdesktop_rust
         cd tdesktop_rust
-        printf 'pub use ::tlottie;\npub use ::wallet_engine;\n' > src/lib.rs
+        printf 'pub use ::tlottie;\npub use ::wallet_engine;\npub use ::tinyasr;\npub use ::tinylid;\n' > src/lib.rs
         cargo add --path ../tlottie --features c-api
         cargo add --path ../wallet-engine
+        cargo add --path ../tinyasr --features c-api
+        cargo add --path ../tinylid --features c-api
         cargo rustc --lib --release \
           --crate-type staticlib --crate-type cdylib \
           -- --print native-static-libs
-        mkdir -p $FLATPAK_DEST/lib $FLATPAK_DEST/include/tlottie $FLATPAK_DEST/include/wallet_engine
-        objcopy --strip-debug target/release/libtdesktop_rust.a $FLATPAK_DEST/lib/libtdesktop_rust.a
+        mkdir -p $FLATPAK_DEST/lib $FLATPAK_DEST/include/tlottie $FLATPAK_DEST/include/wallet_engine $FLATPAK_DEST/include/tinyasr $FLATPAK_DEST/include/tinylid
+        cp target/release/libtdesktop_rust.a $FLATPAK_DEST/lib/libtdesktop_rust.a
         cp ../tlottie/include/tlottie.h $FLATPAK_DEST/include/tlottie/tlottie.h
+        cp ../tinyasr/include/tinyasr.h $FLATPAK_DEST/include/tinyasr/tinyasr.h
+        cp ../tinylid/include/tinylid.h $FLATPAK_DEST/include/tinylid/tinylid.h
         cargo run --locked --manifest-path ../wallet-engine/bindgen/cpp/bindgen/Cargo.toml -- \
           --library --out-dir $FLATPAK_DEST/include/wallet_engine \
           target/release/libtdesktop_rust.so
@@ -409,8 +415,48 @@ modules:
           timestamp-query: >-
             .commit.committer.date
       - type: git
+        dest: tinyasr
+        url: https://github.com/dkaraush/tinyasr.git
+        commit: e034289132667fa8e87dd8d474a4dc59d447b2dc
+        x-checker-data:
+          type: json
+          parent-id: tdesktop-git-0
+          commit-data-url: >-
+            "https://github.com/telegramdesktop/tdesktop/raw/\($parent.new.tag//$parent.current.tag)/snap/snapcraft.yaml"
+          commit-query: >-
+            .parts.tinyasr."override-pull" | capture("origin (?<commit>[0-9a-f]{40})").commit
+          version-data-url: >-
+            "https://api.github.com/repos/dkaraush/tinyasr/commits/\($commit)"
+          version-query: >-
+            "dkaraush/tinyasr@\(.sha[0:7])"
+          timestamp-data-url: >-
+            "https://api.github.com/repos/dkaraush/tinyasr/commits/\($commit)"
+          timestamp-query: >-
+            .commit.committer.date
+      - type: git
+        dest: tinylid
+        url: https://github.com/dkaraush/tinylid.git
+        commit: dc720ee2289ff0cbf5959a888294be1b928ac072
+        x-cargo-lock:
+          - Cargo.lock
+        x-checker-data:
+          type: json
+          parent-id: tdesktop-git-0
+          commit-data-url: >-
+            "https://github.com/telegramdesktop/tdesktop/raw/\($parent.new.tag//$parent.current.tag)/snap/snapcraft.yaml"
+          commit-query: >-
+            .parts.tinylid."source-commit"
+          version-data-url: >-
+            "https://api.github.com/repos/dkaraush/tinylid/commits/\($commit)"
+          version-query: >-
+            "dkaraush/tinylid@\(.sha[0:7])"
+          timestamp-data-url: >-
+            "https://api.github.com/repos/dkaraush/tinylid/commits/\($commit)"
+          timestamp-query: >-
+            .commit.committer.date
+      - type: git
         url: https://github.com/desktop-app/patches.git
-        commit: b6ab1d68dcb0ddff1f03628c110efc24db123c87
+        commit: cb0462cbe5e54f7db94d91a5986ecd32ce65943b
         dest: patches
         x-checker-data:
           type: json
@@ -451,18 +497,19 @@ modules:
     sources:
       - type: git
         url: https://github.com/telegramdesktop/tdesktop.git
-        commit: 85d55638476185e9af32aac888371ef9da06cfb9
-        tag: v7.4.7
+        commit: d9e3a015e30b62e3af643e71d5198bc1c883a09a
+        tag: v7.5.0
+        x-cargo-lock:
+          - Telegram/ThirdParty/twidget/rust/Cargo.lock
         x-checker-data:
           type: json
           url: https://api.github.com/repos/telegramdesktop/tdesktop/releases
           tag-query: first | .tag_name
           timestamp-query: first | .published_at
           version-query: $tag | sub("^[vV]"; "")
-      - cargo-sources.yml
       - type: patch
         paths:
           - block-sponsored_messages.patch
-          - cargo.patch
+      - tdesktop.yml
     cleanup:
       - /share/icons/hicolor/512x512@2
