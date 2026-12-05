@@ -406,8 +406,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/vcrhonek/hwdata
-        tag: v0.413
-        commit: 1cf7032160ad57e2eaad36c4f23eede1edd8203b
+        tag: v0.414
+        commit: bd71208464bc968670687bfd0fa1b70eaa833dae
         x-checker-data:
           type: json
           url: https://api.github.com/repos/vcrhonek/hwdata/releases/latest
