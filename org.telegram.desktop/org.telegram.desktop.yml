@@ -245,8 +245,8 @@ modules:
       - -DINPUT_openssl=linked
     sources:
       - type: archive
-        url: https://download.qt.io/archive/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz
-        sha256: 98ff4f44bac6ec3e1e62ee2a4316ae0e3d15badb015d753cc0268a20db52f165
+        url: https://download.qt.io/archive/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz
+        sha256: cedb7a6dd4aec5d1c9d03df46028a523c9a274869528a6f3041667f47d14966f
         x-checker-data:
           type: json
           parent-id: tdesktop-git-0
@@ -265,7 +265,7 @@ modules:
             "https://download.qt.io/archive/qt/\($v[0]).\($v[1])/\($version)/single/qt-everywhere-src-\($version).tar.xz"
       - type: git
         url: https://github.com/desktop-app/patches.git
-        commit: cb0462cbe5e54f7db94d91a5986ecd32ce65943b
+        commit: 4f7bfe7f831859ab0d7e5955fda39acece29d783
         dest: patches
         x-checker-data:
           type: json
@@ -298,7 +298,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/desktop-app/tg_owt.git
-        commit: a9aea5d1b0bb02a9646941906d671186e9b8bace
+        commit: 3c0cd50d09e268004a9b83702692760da415e3e4
         x-checker-data:
           type: json
           parent-id: tdesktop-git-0
@@ -355,13 +355,8 @@ modules:
         cargo new --lib --vcs none tdesktop_rust
         cd tdesktop_rust
         printf 'pub use ::tlottie;\npub use ::wallet_engine;\npub use ::tinyasr;\npub use ::tinylid;\npub use ::tmath_c;\npub use ::tmarkdown_c;\n' > src/lib.rs
-        cargo add --path ../tlottie --features c-api
-        cargo add --path ../wallet-engine
-        cargo add --path ../tinyasr --features c-api
-        cargo add --path ../tinylid --features c-api
-        cargo add --path ../tmath/ffi
-        cargo add --path ../tmarkdown/ffi
-        cargo rustc --lib --release \
+        cp ../patches/tdesktop_rust/Cargo.toml ../patches/tdesktop_rust/Cargo.lock .
+        cargo rustc --locked --lib --release \
           --crate-type staticlib --crate-type cdylib \
           -- --print native-static-libs
         mkdir -p $FLATPAK_DEST/lib $FLATPAK_DEST/include/tlottie $FLATPAK_DEST/include/wallet_engine $FLATPAK_DEST/include/tinyasr $FLATPAK_DEST/include/tinylid $FLATPAK_DEST/include/tmath $FLATPAK_DEST/include/tmarkdown
@@ -380,8 +375,6 @@ modules:
         dest: tlottie
         url: https://github.com/dkaraush/tlottie.git
         commit: 92df98dc209bc39b1e567ec74a8c86a0af5239de
-        x-cargo-lock:
-          - Cargo.lock
         x-checker-data:
           type: json
           parent-id: tdesktop-git-0
@@ -402,7 +395,6 @@ modules:
         url: https://github.com/i582/wallet-engine.git
         commit: e59e0d89d7ee90c388bf36e3334c5b276f396697
         x-cargo-lock:
-          - Cargo.lock
           - bindgen/cpp/Cargo.lock
         x-checker-data:
           type: json
@@ -442,8 +434,6 @@ modules:
         dest: tinylid
         url: https://github.com/dkaraush/tinylid.git
         commit: dc720ee2289ff0cbf5959a888294be1b928ac072
-        x-cargo-lock:
-          - Cargo.lock
         x-checker-data:
           type: json
           parent-id: tdesktop-git-0
@@ -464,8 +454,6 @@ modules:
         url: https://github.com/desktop-app/tmath.git
         commit: 07d318749f99f6fb876d94191fb816595eb32eb3
         disable-submodules: true
-        x-cargo-lock:
-          - Cargo.lock
         x-checker-data:
           type: json
           parent-id: tdesktop-git-0
@@ -486,8 +474,6 @@ modules:
         url: https://github.com/desktop-app/tmarkdown.git
         commit: dd7cf4866be733acc1e22becc257143f4720c198
         disable-submodules: true
-        x-cargo-lock:
-          - Cargo.lock
         x-checker-data:
           type: json
           parent-id: tdesktop-git-0
@@ -505,8 +491,10 @@ modules:
             .commit.committer.date
       - type: git
         url: https://github.com/desktop-app/patches.git
-        commit: cb0462cbe5e54f7db94d91a5986ecd32ce65943b
+        commit: 4f7bfe7f831859ab0d7e5955fda39acece29d783
         dest: patches
+        x-cargo-lock:
+          - tdesktop_rust/Cargo.lock
         x-checker-data:
           type: json
           parent-id: tdesktop-git-0
@@ -546,8 +534,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/telegramdesktop/tdesktop.git
-        commit: ba156448df18114601c1ede75cfc7a654a553ed1
-        tag: v7.5.1
+        commit: 1044202c31df95c49a2773fddca6ddb8797b0048
+        tag: v7.5.2
         x-cargo-lock:
           - Telegram/ThirdParty/twidget/rust/Cargo.lock
         x-checker-data:
