@@ -149,8 +149,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/MusicPlayerDaemon/MPD.git
-        tag: v0.25.1
-        commit: 9ae6703aa16b6140016aec643beb7338c01a7cc8
+        tag: v0.25.2
+        commit: 16ed23c57bb85bc02db75caa3647793789001512
         x-checker-data:
           type: git
           tag-pattern: ^v([\d.]+)$
