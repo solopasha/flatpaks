@@ -152,13 +152,13 @@
             "sources": [
                 {
                     "type": "git",
-                    "url": "https://invent.kde.org/graphics/gwenview.git",
-                    "commit": "74aefa20a62757328580097443258f34df4d9631",
+                    "url": "https://github.com/KDE/gwenview.git",
+                    "commit": "5f21d9982351df7756ea2eb3f520d86c8befc771",
                     "x-checker-data": {
                         "type": "json",
-                        "url": "https://invent.kde.org/api/v4/projects/graphics%2Fgwenview/repository/commits?ref_name=master&per_page=1",
-                        "commit-query": "first( .[].id )",
-                        "timestamp-query": "first( .[].committed_date )"
+                        "url": "https://api.github.com/repos/KDE/gwenview/commits/master",
+                        "commit-query": ".sha",
+                        "timestamp-query": ".commit.committer.date"
                     }
                 }
             ],
