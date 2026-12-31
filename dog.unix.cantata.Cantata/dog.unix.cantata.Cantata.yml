@@ -57,13 +57,14 @@ modules:
       - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
     sources:
-      - type: git
-        url: https://codeberg.org/tenacityteam/libid3tag.git
-        tag: 0.16.4
-        commit: fff52d4e27a6f8e3a714bd304e4258d9e1b0dad8
+      - type: archive
+        url: https://codeberg.org/tenacityteam/libid3tag/archive/0.16.4.tar.gz
+        sha256: 2e9058af51e5f3881c13c55a9790abb9870812cc0f5917b6f3e825c6ae9b9f39
         x-checker-data:
-          type: git
-          tag-pattern: ^([\d.]+)$
+          type: json
+          url: https://codeberg.org/api/v1/repos/tenacityteam/libid3tag/releases/latest
+          version-query: .tag_name
+          url-query: '"https://codeberg.org/tenacityteam/libid3tag/archive/\($version).tar.gz"'
 
   - name: soxr
     buildsystem: cmake-ninja
