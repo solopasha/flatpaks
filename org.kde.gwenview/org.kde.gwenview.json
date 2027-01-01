@@ -153,7 +153,7 @@
                 {
                     "type": "git",
                     "url": "https://github.com/KDE/gwenview.git",
-                    "commit": "68ddbbd356ed27938cddd202bd16649d81e4fd38",
+                    "commit": "1c51b83a9836748dfc6442bb6bbfe6e5a4e1a18f",
                     "x-checker-data": {
                         "type": "json",
                         "url": "https://api.github.com/repos/KDE/gwenview/commits/master",
